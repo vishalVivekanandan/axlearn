@@ -364,14 +364,11 @@ def k8s_jobset_table(jobsets: dict[str, list]) -> Table:
     """
     rows = []
     for jobset_name, jobs in sorted(jobsets.items(), key=lambda kv: kv[0]):
-        statuses = {}
+        statuses = {status: 0 for status in ["active", "ready", "failed", "succeeded"]}
         for job in jobs:
-            statuses.update(
-                {
-                    status: getattr(job.status, status, 0)
-                    for status in ["active", "ready", "failed", "succeeded"]
-                }
-            )
+            for status in statuses:
+                # Unset counts are None in the k8s API.
+                statuses[status] += getattr(job.status, status, None) or 0
         rows.append([jobset_name, str(statuses)])
     return Table(headings=["JOBSET", "STATUSES"], rows=rows)
 

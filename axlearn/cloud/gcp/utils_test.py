@@ -5,6 +5,7 @@
 import contextlib
 import os
 import tempfile
+import types
 from unittest import mock
 
 from absl import app
@@ -100,6 +101,28 @@ class UtilsTest(parameterized.TestCase):
     def test_load_kube_config_none(self, **kwargs):
         with self.assertRaisesRegex(app.UsageError, "must all be specified"):
             utils.load_kube_config(**kwargs)
+
+    def test_k8s_jobset_table(self):
+        def job(**statuses):
+            return types.SimpleNamespace(status=types.SimpleNamespace(**statuses))
+
+        jobsets = {
+            "jobset-b": [job(active=1, ready=1, failed=None, succeeded=None)],
+            "jobset-a": [
+                job(active=1, ready=1, failed=None, succeeded=None),
+                job(active=None, ready=None, failed=1, succeeded=None),
+                job(active=1, ready=0, failed=None, succeeded=None),
+            ],
+        }
+        table = utils.k8s_jobset_table(jobsets)
+        self.assertEqual(["JOBSET", "STATUSES"], table.headings)
+        self.assertEqual(
+            [
+                ["jobset-a", str({"active": 2, "ready": 1, "failed": 1, "succeeded": 0})],
+                ["jobset-b", str({"active": 1, "ready": 1, "failed": 0, "succeeded": 0})],
+            ],
+            table.rows,
+        )
 
 
 if __name__ == "__main__":
