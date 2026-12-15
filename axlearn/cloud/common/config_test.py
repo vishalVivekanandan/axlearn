@@ -323,6 +323,12 @@ class CLITest(TestWithTemporaryCWD):
         for k, v in matched.items():
             self.assertEqual(v, project_configs[k])
 
+    def test_get_projects_does_not_modify_labels(self):
+        project_configs = {"project0": {"project": "gcp0", "labels": ["a"]}}
+        self.assertEqual(["project0"], list(_get_projects(project_configs, labels=["a"])))
+        self.assertEqual(["project0"], list(_get_projects(project_configs, labels=["gcp0"])))
+        self.assertEqual(["a"], project_configs["project0"]["labels"])
+
     @parameterized.parameters(
         # Test basic case.
         dict(inputs=["0"], expected="project0"),

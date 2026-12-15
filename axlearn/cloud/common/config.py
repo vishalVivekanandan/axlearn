@@ -248,7 +248,7 @@ def _get_projects(
                 project_labels = [label.strip() for label in project_labels.split(",")]
             project = project_cfg.get("project", None)
             if project:
-                project_labels.append(project)
+                project_labels = [*project_labels, project]
             if not set(labels).issubset(set(project_labels)):
                 continue
         projects[key] = project_cfg
