@@ -5,7 +5,7 @@
 
 from absl.testing import absltest, parameterized
 
-from axlearn.vision.metrics_vqa import _get_normalizer, vqa_accuracy_score
+from axlearn.vision.metrics_vqa import EN_VQA_DIGITS, _get_normalizer, vqa_accuracy_score
 
 
 class TestMetricsVQA(parameterized.TestCase):
@@ -300,6 +300,12 @@ class TestMetricsVQA(parameterized.TestCase):
     )
     def test_sample_vqa_match_score(self, answer: str, gt_answers: list[str], expected: float):
         assert vqa_accuracy_score(answer=answer, gt_answers=gt_answers) == expected
+
+    def test_normalizer_does_not_modify_digits_map(self):
+        before = dict(EN_VQA_DIGITS)
+        # Ground truths differ, so normalization is applied to every answer.
+        vqa_accuracy_score(answer="quokka", gt_answers=["quokka", "a quokka", "xylophone"])
+        self.assertEqual(before, EN_VQA_DIGITS)
 
 
 if __name__ == "__main__":

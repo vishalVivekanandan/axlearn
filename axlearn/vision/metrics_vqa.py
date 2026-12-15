@@ -175,7 +175,7 @@ def _en_normalizer(answer: str) -> str:
         normalized_answer = []
         temp_text = answer.lower().split()
         for word in temp_text:
-            word = EN_VQA_DIGITS.setdefault(word, word)
+            word = EN_VQA_DIGITS.get(word, word)
 
             if word not in EN_VQA_ARTICLES:
                 normalized_answer.append(word)
