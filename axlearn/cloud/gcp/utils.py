@@ -122,7 +122,7 @@ def validate_jobset_name(name: str, *, num_workers: int, num_replicas: int, job_
         raise ValueError(f"Job name {job_name} exceeds max ({max_length}) by {excess} chars.")
 
     # K8s jobset metadata name follows RFC 1123 subdomain regex.
-    valid_regex = r"[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*"
+    valid_regex = r"[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*"
     if not re.fullmatch(valid_regex, name):
         raise ValueError(
             f"Job name {job_name} contains invalid characters. "

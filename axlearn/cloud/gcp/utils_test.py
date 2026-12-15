@@ -40,6 +40,9 @@ class UtilsTest(parameterized.TestCase):
         dict(name="a_b", num_workers=1, num_replicas=1, ok=False),
         dict(name="a/b", num_workers=1, num_replicas=1, ok=False),
         dict(name="-ab", num_workers=1, num_replicas=1, ok=False),
+        dict(name="a\\bc", num_workers=1, num_replicas=1, ok=False),
+        # Periods are allowed (RFC 1123 subdomain).
+        dict(name="a.b", num_workers=1, num_replicas=1, ok=True),
     )
     def test_validate_jobset_name(self, name, num_workers, num_replicas, ok):
         if ok:
