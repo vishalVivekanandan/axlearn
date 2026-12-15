@@ -1157,6 +1157,7 @@ def trainer_configs(
 
             # pytype: disable=annotation-type-mismatch
             cfg: SpmdTrainer.Config = config_map[base_config_name]().clone()
+            new_mesh_rules = []
             for accelerator, current_config in cfg.mesh_rules:
                 # Only create FP8 configs for accelerators that support them
                 if any(
@@ -1183,6 +1184,8 @@ def trainer_configs(
                                 FP8ConfigModifier.default_config().set(fp8_amax_history_length=128),
                             ]
                         )
+                new_mesh_rules.append((accelerator, current_config))
+            cfg.mesh_rules = tuple(new_mesh_rules)
             return cfg
 
         # Make FP8 config, excluding the test model size
