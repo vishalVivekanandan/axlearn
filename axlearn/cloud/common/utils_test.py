@@ -200,6 +200,19 @@ class UtilsTest(TestWithTemporaryCWD):
                 copied_file_b = write_dir_path / file_b.relative_to(read_dir_path)
                 self.assertTrue(copied_file_b.exists())
 
+    def test_copy_blobs_multiple_subdirs(self):
+        with tempfile.TemporaryDirectory() as read_dir, tempfile.TemporaryDirectory() as write_dir:
+            read_dir_path = pathlib.Path(read_dir)
+            for sub_directory in ("a", "b"):
+                (read_dir_path / sub_directory).mkdir()
+                (read_dir_path / sub_directory / f"{sub_directory}.txt").touch()
+            # A file that sorts after the sub-directories.
+            (read_dir_path / "z.txt").touch()
+            utils.copy_blobs("file://" + read_dir, to_prefix=write_dir)
+            write_dir_path = pathlib.Path(write_dir)
+            copied = sorted(str(p.relative_to(write_dir_path)) for p in write_dir_path.rglob("*"))
+            self.assertEqual(["a", "a/a.txt", "b", "b/b.txt", "z.txt"], copied)
+
     @parameterized.parameters(
         dict(v_seq=[], v_str="", v_list=[], delimiter=","),
         dict(

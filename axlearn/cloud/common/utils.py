@@ -281,12 +281,14 @@ def copy_blobs(from_prefix: str, *, to_prefix: str):
         fs.copy(from_prefix, to_prefix, overwrite=True)
         return
     for blob in fs.glob(os.path.join(from_prefix, "*")):
+        dst = os.path.join(to_prefix, os.path.basename(blob))
         if fs.isdir(blob):
-            sub_directory = os.path.basename(blob)
-            logging.info("Copying sub-directory %s", sub_directory)
-            to_prefix = os.path.join(to_prefix, sub_directory)
-            fs.makedirs(to_prefix)
-        copy_blobs(blob, to_prefix=to_prefix)
+            logging.info("Copying sub-directory %s", os.path.basename(blob))
+            fs.makedirs(dst)
+            copy_blobs(blob, to_prefix=dst)
+        else:
+            logging.debug("Copying file %s", blob)
+            fs.copy(blob, dst, overwrite=True)
 
 
 def merge(base: dict, overrides: dict):
