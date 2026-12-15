@@ -1208,7 +1208,10 @@ def trainer_configs(
             ] = wrapper
         if model_size in ("1B", "3B", "7B", "8B"):
 
-            def make_single_host_config(base_config_name: str) -> SpmdTrainer.Config:
+            def make_single_host_config(
+                base_config_name: str,
+                batch_divisor: int = 128 if version in (Version.V3, Version.V3_TIKTOKEN) else 32,
+            ) -> SpmdTrainer.Config:
                 """Make a single-host variant of the base config.
 
                 gpu-p5.48xlarge 8x1 step time:
@@ -1220,6 +1223,8 @@ def trainer_configs(
 
                 Args:
                     base_config_name: The multi-host config name.
+                    batch_divisor: The factor by which to divide the global batch size. It is a
+                        default argument so that it is bound to this loop iteration's `version`.
 
                 Returns:
                     A trainer config that can run on a single host.
@@ -1230,15 +1235,9 @@ def trainer_configs(
                 # pytype: enable=annotation-type-mismatch
 
                 # The original config was supposed to run on >= 32 machines.
-                # pylint: disable=cell-var-from-loop
-                cfg.input.input_dispatcher.global_logical_batch_size //= (
-                    128 if version in (Version.V3, Version.V3_TIKTOKEN) else 32
-                )
+                cfg.input.input_dispatcher.global_logical_batch_size //= batch_divisor
                 for evaler in cfg.evalers.values():
-                    evaler.input.input_dispatcher.global_logical_batch_size //= (
-                        128 if version in (Version.V3, Version.V3_TIKTOKEN) else 32
-                    )
-                # pylint: enable=cell-var-from-loop
+                    evaler.input.input_dispatcher.global_logical_batch_size //= batch_divisor
                 return cfg
 
             # Make single-host config
