@@ -1344,6 +1344,22 @@ class ConvTransposeTest(TestCase):
         output_shape = layer.output_shape(input_shape=inputs.shape)
         assert_allclose(outputs.shape, output_shape)
 
+    @parameterized.parameters(
+        (convolution.Conv1DTranspose, dict(window=3, strides=1), [2, 10, 5]),
+        (convolution.Conv2DTranspose, dict(window=(3, 3), strides=(1, 1)), [2, 10, 10, 5]),
+        (convolution.Conv3DTranspose, dict(window=(3, 3, 3), strides=(1, 1, 1)), [2, 6, 6, 6, 5]),
+    )
+    def test_conv_transpose_output_shape_input_dim_mismatch(self, cls, kwargs, input_shape):
+        """Tests that the error message reports the configured input_dim."""
+        cfg = cls.default_config().set(
+            name="test", input_dim=4, output_dim=6, padding="SAME", **kwargs
+        )
+        layer = cfg.instantiate(parent=None)
+        with self.assertRaisesRegex(
+            ValueError, r"input_shape\[-1\] = 5 does not match cfg.input_dim = 4\."
+        ):
+            layer.output_shape(input_shape=input_shape)
+
     @parameterized.parameters(*CONVT_PARAMS)
     def test_conv2d_transpose_simple(self, window, strides, padding, dilation, expected):
         """Tests the cases in conv_transpose_explicit_padding() description."""

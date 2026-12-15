@@ -1489,7 +1489,7 @@ class Conv1DTranspose(BaseConv):
         if input_shape[-1] != cfg.input_dim:
             raise ValueError(
                 f"input_shape[-1] = {input_shape[-1]} does not match "
-                "cfg.input_dim = {cfg.input_dim}."
+                f"cfg.input_dim = {cfg.input_dim}."
             )
 
         in_shape = input_shape[1:2]
@@ -1607,7 +1607,7 @@ class Conv2DTranspose(BaseConv):
         if input_shape[-1] != cfg.input_dim:
             raise ValueError(
                 f"input_shape[-1] = {input_shape[-1]} does not match "
-                "cfg.input_dim = {cfg.input_dim}."
+                f"cfg.input_dim = {cfg.input_dim}."
             )
 
         in_shape = input_shape[1:3]
